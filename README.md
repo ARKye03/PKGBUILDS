@@ -1,5 +1,19 @@
 # PKGBUILDS
 
+## Binary repo
+
+Prebuilt packages (release tag `repo`):
+
+```ini
+[archxe]
+SigLevel = Optional TrustAll
+Server = https://github.com/ARKye03/PKGBUILDS/releases/download/repo
+```
+
+App repos build on tag push, then dispatch `.github/workflows/repo.yml` to add their release's `*.pkg.tar.zst` to the db.
+
+## PKGBUILDs
+
 - [**bunjs-dummy**](): Dummy package for bunjs
 - [**gradience-hydroxy-fork-git**](url='https://github.com/hydroxycarbamide/Gradience'): pkgdesc='Change the look of Adwaita, with ease (hydroxycarbamide fork)'
 - [**icon-browser-git**](https://github.com/Aylur/icon-browser): Browse system installed icon themes
