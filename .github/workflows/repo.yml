@@ -9,10 +9,10 @@ on:
     inputs:
       repo:
         description: Source repo (OWNER/NAME)
-        required: true
       tag:
         description: Release tag holding *.pkg.tar.zst assets
-        required: true
+      remove:
+        description: Package names to drop from the repo (space-separated); repo/tag ignored
 
 # One db writer at a time; queued runs wait instead of racing
 concurrency:
@@ -32,23 +32,31 @@ jobs:
       REPO: ${{ github.repository }}
       SRC_REPO: ${{ github.event.client_payload.repo || inputs.repo }}
       SRC_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+      REMOVE: ${{ inputs.remove }}
     steps:
       - run: pacman -Syu --noconfirm github-cli
-      - name: Add packages
+      - name: Update repo
         run: |
           set -euo pipefail
-          case "$SRC_REPO" in "${REPO%%/*}"/*) ;; *) echo "untrusted source repo: $SRC_REPO"; exit 1 ;; esac
+          [ -n "$REMOVE" ] || case "$SRC_REPO" in "${REPO%%/*}"/*) ;; *) echo "untrusted source repo: $SRC_REPO"; exit 1 ;; esac
           mkdir -p work && cd work
           gh release view repo -R "$REPO" >/dev/null 2>&1 ||
             gh release create repo -R "$REPO" --title "[$DB] pacman repo" --notes "Binary repo. See README for pacman.conf."
           gh release download repo -R "$REPO" -p "$DB.db.tar.gz" -p "$DB.files.tar.gz" || true
-          gh release download "$SRC_TAG" -R "$SRC_REPO" -p '*.pkg.tar.zst'
-          repo-add "$DB.db.tar.gz" *.pkg.tar.zst
+          if [ -n "$REMOVE" ]; then
+            # shellcheck disable=SC2086
+            repo-remove "$DB.db.tar.gz" $REMOVE
+          else
+            gh release download "$SRC_TAG" -R "$SRC_REPO" -p '*.pkg.tar.zst'
+            # never publish debug split packages
+            rm -f ./*-debug-*.pkg.tar.zst
+            repo-add "$DB.db.tar.gz" ./*.pkg.tar.zst
+          fi
           # GitHub can't store repo-add's symlinks
           rm -f "$DB.db" "$DB.files"
           cp "$DB.db.tar.gz" "$DB.db"
           cp "$DB.files.tar.gz" "$DB.files"
-          gh release upload repo -R "$REPO" --clobber *.pkg.tar.zst "$DB.db" "$DB.db.tar.gz" "$DB.files" "$DB.files.tar.gz"
+          gh release upload repo -R "$REPO" --clobber $(ls ./*.pkg.tar.zst 2>/dev/null) "$DB.db" "$DB.db.tar.gz" "$DB.files" "$DB.files.tar.gz"
           # Drop package assets no longer listed in the db (replaced versions)
           tar -xOzf "$DB.db.tar.gz" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print}' | sort > keep
           gh release view repo -R "$REPO" --json assets -q '.assets[].name' | grep '\.pkg\.tar\.zst$' | sort |
