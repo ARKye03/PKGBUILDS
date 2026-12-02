@@ -1,0 +1,55 @@
+name: pacman repo
+
+# Adds packages from an app release to the [archxe] repo (release tag "repo").
+# App repos trigger it with: gh api repos/ARKye03/PKGBUILDS/dispatches -f event_type=package-released -f 'client_payload[repo]=OWNER/APP' -f 'client_payload[tag]=TAG'
+on:
+  repository_dispatch:
+    types: [package-released]
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Source repo (OWNER/NAME)
+        required: true
+      tag:
+        description: Release tag holding *.pkg.tar.zst assets
+        required: true
+
+# One db writer at a time; queued runs wait instead of racing
+concurrency:
+  group: pacman-repo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DB: archxe
+      REPO: ${{ github.repository }}
+      SRC_REPO: ${{ github.event.client_payload.repo || inputs.repo }}
+      SRC_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+    steps:
+      - run: pacman -Syu --noconfirm github-cli
+      - name: Add packages
+        run: |
+          set -euo pipefail
+          case "$SRC_REPO" in "${REPO%%/*}"/*) ;; *) echo "untrusted source repo: $SRC_REPO"; exit 1 ;; esac
+          mkdir -p work && cd work
+          gh release view repo -R "$REPO" >/dev/null 2>&1 ||
+            gh release create repo -R "$REPO" --title "[$DB] pacman repo" --notes "Binary repo. See README for pacman.conf."
+          gh release download repo -R "$REPO" -p "$DB.db.tar.gz" -p "$DB.files.tar.gz" || true
+          gh release download "$SRC_TAG" -R "$SRC_REPO" -p '*.pkg.tar.zst'
+          repo-add "$DB.db.tar.gz" *.pkg.tar.zst
+          # GitHub can't store repo-add's symlinks
+          rm -f "$DB.db" "$DB.files"
+          cp "$DB.db.tar.gz" "$DB.db"
+          cp "$DB.files.tar.gz" "$DB.files"
+          gh release upload repo -R "$REPO" --clobber *.pkg.tar.zst "$DB.db" "$DB.db.tar.gz" "$DB.files" "$DB.files.tar.gz"
+          # Drop package assets no longer listed in the db (replaced versions)
+          tar -xOzf "$DB.db.tar.gz" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print}' | sort > keep
+          gh release view repo -R "$REPO" --json assets -q '.assets[].name' | grep '\.pkg\.tar\.zst$' | sort |
+            comm -23 - keep | while read -r a; do gh release delete-asset repo "$a" -R "$REPO" -y; done
