@@ -61,3 +61,7 @@ jobs:
           tar -xOzf "$DB.db.tar.gz" --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print}' | sort > keep
           gh release view repo -R "$REPO" --json assets -q '.assets[].name' | grep '\.pkg\.tar\.zst$' | sort |
             comm -23 - keep | while read -r a; do gh release delete-asset repo "$a" -R "$REPO" -y; done
+      - name: Rebuild packages site
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: gh api repos/ARKye03/archkye-pkgs/dispatches -f event_type=archxe-updated
