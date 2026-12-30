@@ -2,10 +2,8 @@
 
 pkgname=bloodvault-git
 _pkgname=BloodVault
-pkgver=0.7.2.r0.ge216746
+pkgver=0.7.2.r11.gbfc0534
 pkgrel=1
-# Must match `toolchain:` in package.blood
-_bloodver=0.0.25
 pkgdesc="Native app for folders of Markdown notes, opens Obsidian vaults"
 arch=('x86_64')
 url="https://github.com/DevModee/BloodVault"
@@ -33,20 +31,19 @@ options=('!lto' '!debug')
 source=(
 	"git+$url.git"
 	"bloodvault.desktop"
-	"https://github.com/anomalyco/blood/releases/download/v$_bloodver/blood-$_bloodver-linux-x86_64.tar.gz"
 )
-noextract=("blood-$_bloodver-linux-x86_64.tar.gz")
 sha256sums=('SKIP'
-            '64501026c78236a5c7817417ceabcc482648bfccb7a7954bb1c3b54577df0360'
-            '0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84')
+            '64501026c78236a5c7817417ceabcc482648bfccb7a7954bb1c3b54577df0360')
 
+# Any installed blood works: it downloads the version pinned in package.blood
 _blood() {
 	env HOME="$srcdir/home" \
 		XDG_CACHE_HOME="$srcdir/home/.cache" \
 		XDG_CONFIG_HOME="$srcdir/home/.config" \
 		XDG_STATE_HOME="$srcdir/home/.local/state" \
+		BLOOD_TOOLCHAIN_AUTO=1 \
 		BLOOD_CPU=generic \
-		"$srcdir/blood/blood" "$@"
+		blood "$@"
 }
 
 pkgver() {
@@ -55,14 +52,13 @@ pkgver() {
 }
 
 prepare() {
-	mkdir -p blood home
-	bsdtar -xf "blood-$_bloodver-linux-x86_64.tar.gz" -C blood
-
-	cd "$_pkgname"
-	if ! grep -q "toolchain: \"$_bloodver\"" package.blood; then
-		echo "package.blood pins another Blood version, update _bloodver" >&2
+	if ! command -v blood >/dev/null; then
+		echo "blood not found in PATH, install it from https://blood-lang.org or AUR (blood-lang)" >&2
 		return 1
 	fi
+	mkdir -p home
+
+	cd "$_pkgname"
 	_blood pkg fetch
 }
 

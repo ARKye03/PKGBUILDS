@@ -1,6 +1,6 @@
 pkgbase = bloodvault-git
 	pkgdesc = Native app for folders of Markdown notes, opens Obsidian vaults
-	pkgver = 0.7.2.r0.ge216746
+	pkgver = 0.7.2.r11.gbfc0534
 	pkgrel = 1
 	url = https://github.com/DevModee/BloodVault
 	arch = x86_64
@@ -21,14 +21,11 @@ pkgbase = bloodvault-git
 	optdepends = xclip: paste images on X11
 	provides = bloodvault
 	conflicts = bloodvault
-	noextract = blood-0.0.25-linux-x86_64.tar.gz
 	options = !lto
 	options = !debug
 	source = git+https://github.com/DevModee/BloodVault.git
 	source = bloodvault.desktop
-	source = https://github.com/anomalyco/blood/releases/download/v0.0.25/blood-0.0.25-linux-x86_64.tar.gz
 	sha256sums = SKIP
 	sha256sums = 64501026c78236a5c7817417ceabcc482648bfccb7a7954bb1c3b54577df0360
-	sha256sums = 0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84
 
 pkgname = bloodvault-git
