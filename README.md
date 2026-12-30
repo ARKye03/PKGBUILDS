@@ -15,6 +15,7 @@ App repos build on tag push, then dispatch `.github/workflows/repo.yml` to add t
 ## PKGBUILDs
 
 - [**aella-git**](https://github.com/ARKye03/aella): Offline English grammar checker, desktop app and CLI
+- [**bloodvault-git**](https://github.com/DevModee/BloodVault): Native app for folders of Markdown notes, opens Obsidian vaults
 - [**bunjs-dummy**](): Dummy package for bunjs
 - [**gbtracker-git**](https://github.com/ARKye03/gbtracker): Desktop tracker for git-bug issues across repositories
 - [**gradience-hydroxy-fork-git**](url='https://github.com/hydroxycarbamide/Gradience'): pkgdesc='Change the look of Adwaita, with ease (hydroxycarbamide fork)'
