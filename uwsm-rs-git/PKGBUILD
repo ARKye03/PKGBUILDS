@@ -2,7 +2,7 @@
 
 pkgname=uwsm-rs-git
 _pkgname=uwsm-rs
-pkgver=r49.f2bea46
+pkgver=r52.18a4a95
 pkgrel=1
 pkgdesc="Universal Wayland Session Manager, native Rust port"
 arch=('x86_64')

@@ -1,6 +1,6 @@
 pkgbase = uwsm-rs-git
 	pkgdesc = Universal Wayland Session Manager, native Rust port
-	pkgver = r49.f2bea46
+	pkgver = r52.18a4a95
 	pkgrel = 1
 	url = https://github.com/ARKye03/uwsm-rs
 	arch = x86_64
