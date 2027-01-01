@@ -1,10 +1,11 @@
 pkgbase = bloodvault-git
 	pkgdesc = Native app for folders of Markdown notes, opens Obsidian vaults
-	pkgver = 0.7.2.r11.gbfc0534
+	pkgver = 0.7.8.r1.ge23a6f7
 	pkgrel = 1
 	url = https://github.com/DevModee/BloodVault
 	arch = x86_64
 	license = MIT
+	makedepends = blood-lang
 	makedepends = clang
 	makedepends = git
 	depends = curl

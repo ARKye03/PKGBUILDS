@@ -2,7 +2,7 @@
 
 pkgname=bloodvault-git
 _pkgname=BloodVault
-pkgver=0.7.2.r11.gbfc0534
+pkgver=0.7.8.r1.ge23a6f7
 pkgrel=1
 pkgdesc="Native app for folders of Markdown notes, opens Obsidian vaults"
 arch=('x86_64')
@@ -20,7 +20,7 @@ depends=(
 	'wayland'
 	'wgpu-native>=29' # AUR
 )
-makedepends=('clang' 'git')
+makedepends=('blood-lang' 'clang' 'git')
 optdepends=(
 	'wl-clipboard: paste images on Wayland'
 	'xclip: paste images on X11'
