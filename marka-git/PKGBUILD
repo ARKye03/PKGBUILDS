@@ -2,7 +2,7 @@
 
 pkgname=marka-git
 _pkgname=marka
-pkgver=r445.c489c75
+pkgver=r486.1d9e45b
 pkgrel=1
 pkgdesc="Hyprland desktop shell built on GPUI"
 arch=('x86_64')
@@ -11,11 +11,11 @@ license=('MIT')
 depends=(
 	'glibc' 'gcc-libs' 'systemd-libs' 'dbus' 'pam' 'util-linux'
 	'wayland' 'libxkbcommon' 'libxcb' 'vulkan-icd-loader' 'fontconfig' 'freetype2'
-	'alsa-lib' 'libpulse'
+	'alsa-lib' 'libpulse' 'libpipewire'
 	'hyprland'
 )
 # rustup: rust-toolchain.toml pins the compiler version
-# clang: bindgen (pam-sys) needs libclang
+# clang: bindgen (pam-sys, libspa-sys) needs libclang
 makedepends=('git' 'rustup' 'clang')
 # marka-lock text tests need a system font
 checkdepends=('ttf-dejavu')
@@ -33,9 +33,9 @@ options=('!lto' '!debug')
 source=("git+$url")
 sha256sums=('SKIP')
 
-_crates=(marka marka-clip marka-wall marka-net marka-bluez marka-lock marka-idle marka-caffeined)
-_bins=(marka marka-clip marka-wall marka-net marka-bt marka-lock marka-idle marka-caffeine)
-_daemons=(marka marka-clip marka-wall marka-idle marka-caffeine)
+_crates=(marka marka-clip marka-wall marka-net marka-bluez marka-lock marka-idle marka-caffeined marka-sysmonitor marka-cal)
+_bins=(marka marka-clip marka-wall marka-net marka-bt marka-lock marka-idle marka-caffeine marka-sysmonitor marka-cal)
+_daemons=(marka marka-clip marka-wall marka-idle marka-caffeine marka-cal)
 
 pkgver() {
 	cd "$_pkgname" || exit
@@ -69,6 +69,7 @@ package() {
 			install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/$d.service"
 	done
 	install -Dm644 contrib/marka-settings.desktop "$pkgdir/usr/share/applications/marka-settings.desktop"
+	install -Dm644 contrib/marka-sysmonitor.desktop "$pkgdir/usr/share/applications/marka-sysmonitor.desktop"
 	install -Dm644 contrib/pam/marka-lock "$pkgdir/etc/pam.d/marka-lock"
 	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
